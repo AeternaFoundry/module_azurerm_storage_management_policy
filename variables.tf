@@ -106,6 +106,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.storage_management_policies : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.storage_account_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_management_policies : (
         v.rule == null || alltrue([for item in v.rule : (length(item.name) > 0)])
       )
     ])
@@ -117,7 +125,7 @@ EOT
         v.rule == null || alltrue([for item in v.rule : (alltrue([for x in item.filters.blob_types : contains(["blockBlob", "appendBlob"], x)]))])
       )
     ])
-    error_message = "must be one of: blockBlob, appendBlob"
+    error_message = "must be one of: \"blockBlob\", \"appendBlob\""
   }
   validation {
     condition = alltrue([
@@ -133,7 +141,7 @@ EOT
         v.rule == null || alltrue([for item in v.rule : (item.filters.match_blob_index_tag == null || alltrue([for item in item.filters.match_blob_index_tag : (item.operation == null || (contains(["=="], item.operation)))]))])
       )
     ])
-    error_message = "must be one of: =="
+    error_message = "must be one of: \"==\""
   }
   validation {
     condition = alltrue([
@@ -327,6 +335,5 @@ EOT
     ])
     error_message = "must be between 0 and 99999"
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
